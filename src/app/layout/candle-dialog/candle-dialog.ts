@@ -1,5 +1,18 @@
 
-import {Component, HostListener, input, output, signal} from '@angular/core';
+import { Component, HostListener, input, output, signal } from '@angular/core';
+
+export type CandlePurpose =
+  | 'love'
+  | 'healing'
+  | 'strength'
+  | 'gratitude'
+  | 'peace'
+  | 'personal';
+
+export interface CandleConfirmation {
+  category: CandlePurpose | null;
+  intention: string;
+}
 
 @Component({
   selector: 'app-candle-dialog',
@@ -11,19 +24,24 @@ export class CandleDialog {
   readonly isOpen = input(false);
 
   readonly close = output<void>();
-  readonly confirm = output<string>();
+  readonly confirm = output<CandleConfirmation>();
 
   readonly privateIntention = signal('');
-  readonly selectedOption = signal<'silent' | 'public'>('silent');
+  readonly selectedPurpose = signal<CandlePurpose | null>(null);
+
   @HostListener('document:keydown.escape')
   onEscape(): void {
     if (this.isOpen()) {
       this.closeDialog();
     }
   }
-  selectOption(option: 'silent' | 'public'): void {
-    this.selectedOption.set(option);
+
+  selectPurpose(purpose: CandlePurpose): void {
+    this.selectedPurpose.update((current) =>
+      current === purpose ? null : purpose
+    );
   }
+
   closeDialog(): void {
     this.close.emit();
   }
@@ -35,7 +53,12 @@ export class CandleDialog {
   }
 
   lightCandle(): void {
-    this.confirm.emit(this.privateIntention().trim());
+    this.confirm.emit({
+      category: this.selectedPurpose(),
+      intention: this.privateIntention().trim(),
+    });
+
     this.privateIntention.set('');
+    this.selectedPurpose.set(null);
   }
 }

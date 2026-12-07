@@ -23,35 +23,11 @@
       <div class="candle-dialog__content">
 
         <div class="candle-dialog__icon">
-          <svg
-            viewBox="0 0 40 56"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M20 2C20 2 12 11 15 18C17 23 23 23 25 18C28 11 20 2 20 2Z"
-              stroke="currentColor"
-              stroke-width="1.5"
-            />
-            <path
-              d="M20 9C20 9 17 14 19 17"
-              stroke="currentColor"
-              stroke-width="1.2"
-            />
-            <rect
-              x="10"
-              y="25"
-              width="20"
-              height="27"
-              rx="2"
-              stroke="currentColor"
-              stroke-width="1.5"
-            />
-            <path
-              d="M20 22V25"
-              stroke="currentColor"
-              stroke-width="1.5"
-            />
+          <svg viewBox="0 0 40 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 2C20 2 12 11 15 18C17 23 23 23 25 18C28 11 20 2 20 2Z" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M20 9C20 9 17 14 19 17" stroke="currentColor" stroke-width="1.2"/>
+            <rect x="10" y="25" width="20" height="27" rx="2" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M20 22V25" stroke="currentColor" stroke-width="1.5"/>
           </svg>
         </div>
 
@@ -69,64 +45,99 @@
           <span></span>
         </div>
 
-        <div class="candle-dialog__options">
+        <div class="candle-dialog__purposes">
 
           <button
-            class="candle-dialog__option"
-            [class.candle-dialog__option--selected]="selectedOption() === 'silent'"
+            class="candle-dialog__purpose"
+            [class.candle-dialog__purpose--selected]="selectedPurpose() === 'love'"
+            [attr.aria-pressed]="selectedPurpose() === 'love'"
             type="button"
-            (click)="selectOption('silent')"
+            (click)="selectPurpose('love')"
           >
-            <span class="candle-dialog__option-icon">♧</span>
-
-            <span class="candle-dialog__option-label">
-    Light in silence
-  </span>
-
-            <span class="candle-dialog__option-price">
-    Free
-  </span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>
+            </svg>
+            <span class="candle-dialog__purpose-title">For someone I love</span>
           </button>
 
           <button
-            class="candle-dialog__option candle-dialog__option--disabled"
+            class="candle-dialog__purpose"
+            [class.candle-dialog__purpose--selected]="selectedPurpose() === 'healing'"
+            [attr.aria-pressed]="selectedPurpose() === 'healing'"
             type="button"
-            disabled
+            (click)="selectPurpose('healing')"
           >
-            <span class="candle-dialog__option-icon">✎</span>
-
-            <span class="candle-dialog__option-label">
-              Add a prayer intention
-            </span>
-
-            <span class="candle-dialog__option-price">
-              Free
-            </span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 21s-8-4.4-8-10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 11c0 5.6-8 10-8 10Z"/>
+              <path d="M12 7v8M8 11h8"/>
+            </svg>
+            <span class="candle-dialog__purpose-title">For healing</span>
           </button>
 
           <button
-            class="candle-dialog__option candle-dialog__option--disabled"
+            class="candle-dialog__purpose"
+            [class.candle-dialog__purpose--selected]="selectedPurpose() === 'strength'"
+            [attr.aria-pressed]="selectedPurpose() === 'strength'"
             type="button"
-            disabled
+            (click)="selectPurpose('strength')"
           >
-            <span class="candle-dialog__option-icon">♧</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 21s-8-4.4-8-10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 11c0 5.6-8 10-8 10Z"/>
+              <path d="m8 12 2.5 2.5L16 9"/>
+            </svg>
+            <span class="candle-dialog__purpose-title">For strength</span>
+          </button>
 
-            <span class="candle-dialog__option-label">
-              Share a public intention
-            </span>
+          <button
+            class="candle-dialog__purpose"
+            [class.candle-dialog__purpose--selected]="selectedPurpose() === 'gratitude'"
+            [attr.aria-pressed]="selectedPurpose() === 'gratitude'"
+            type="button"
+            (click)="selectPurpose('gratitude')"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>
+            </svg>
+            <span class="candle-dialog__purpose-title">In gratitude</span>
+          </button>
 
-            <span class="candle-dialog__coming-soon">
-              Coming soon
-            </span>
+          <button
+            class="candle-dialog__purpose"
+            [class.candle-dialog__purpose--selected]="selectedPurpose() === 'peace'"
+            [attr.aria-pressed]="selectedPurpose() === 'peace'"
+            type="button"
+            (click)="selectPurpose('peace')"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 11.5c4-1 7-5 9-9 2 4 5 8 9 9-2 2-4 3-7 3l-3 6-2-6c-3 0-5-1-6-3Z"/>
+              <path d="M12 3c-1 5-4 8-8 9"/>
+              <path d="M12 3c1 5 4 8 8 9"/>
+            </svg>
+            <span class="candle-dialog__purpose-title">For peace</span>
+          </button>
+
+          <button
+            class="candle-dialog__purpose"
+            [class.candle-dialog__purpose--selected]="selectedPurpose() === 'personal'"
+            [attr.aria-pressed]="selectedPurpose() === 'personal'"
+            type="button"
+            (click)="selectPurpose('personal')"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/>
+            </svg>
+            <span class="candle-dialog__purpose-title">Something personal</span>
           </button>
 
         </div>
 
-        <label
-          class="candle-dialog__field-label"
-          for="private-intention"
-        >
-          Private intention (optional)
+        <p class="candle-dialog__hint">
+          You can also light a candle without choosing a purpose.
+        </p>
+
+        <label class="candle-dialog__field-label" for="private-intention">
+          Personal note (optional)
         </label>
 
         <textarea
@@ -146,11 +157,6 @@
         >
           Light my candle
         </button>
-
-        <p class="candle-dialog__note">
-          <span>ⓘ</span>
-          Public candles will be available later.
-        </p>
 
       </div>
     </section>

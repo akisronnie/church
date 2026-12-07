@@ -1,87 +1,81 @@
 
 import {
-  AfterViewInit,
   Component,
   ElementRef,
+  OnDestroy,
+  OnInit,
   PLATFORM_ID,
   ViewChild,
   inject,
   signal,
 } from '@angular/core';
-
 import { isPlatformBrowser } from '@angular/common';
 
 import { SideMenu } from '../side-menu/side-menu';
-import { CandleDialog } from '../candle-dialog/candle-dialog';
-import {PrayerWallDialog} from '../prayer-wall-dialog/prayer-wall-dialog';
+import {
+  CandleDialog,
+  CandleConfirmation,
+} from '../candle-dialog/candle-dialog';
+import { PrayerWallDialog } from '../prayer-wall-dialog/prayer-wall-dialog';
 
-interface Candle {
-  id: number;
-  left: number;
-  bottom: number;
+interface ChurchCandle {
+  id: string;
   createdAt: number;
   expiresAt: number;
+  slot: number;
 }
 
 @Component({
   selector: 'app-church-scene',
   standalone: true,
-  imports: [SideMenu, CandleDialog, PrayerWallDialog],
+  imports: [
+    SideMenu,
+    CandleDialog,
+    PrayerWallDialog,
+  ],
   templateUrl: './church-scene.html',
   styleUrl: './church-scene.scss',
 })
-export class ChurchScene implements AfterViewInit {
+export class ChurchScene implements OnInit, OnDestroy {
   @ViewChild('ambience')
   private ambience?: ElementRef<HTMLAudioElement>;
-  private candleTimer?: ReturnType<typeof setInterval>;
+
   private readonly platformId = inject(PLATFORM_ID);
-  readonly isPrayerWallOpen = signal(false);
-  readonly isMenuOpen = signal(false);
-  readonly isCandleDialogOpen = signal(false);
+
+  private readonly storageKey = 'church-candles-v2';
+
+  readonly candleLifetime = 1_880_000;
+  readonly maxCandles = 5;
+
+  readonly candles = signal<ChurchCandle[]>([]);
+
+  readonly isMenuOpen = signal(true);
   readonly isSoundEnabled = signal(false);
-  readonly candles = signal<Candle[]>([]);
+  readonly isCandleDialogOpen = signal(false);
+  readonly isPrayerWallOpen = signal(false);
 
-  private candleId = 0;
+  private expiryInterval: ReturnType<typeof setInterval> | null = null;
 
-  private get isBrowser(): boolean {
-    return isPlatformBrowser(this.platformId);
-  }
+  ngOnInit(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
 
-  ngAfterViewInit(): void {
     this.loadCandles();
-    this.removeExpiredCandles();
-    this.candleTimer = setInterval(() => {
+
+    this.expiryInterval = setInterval(() => {
       this.removeExpiredCandles();
-    }, 100);
-    //void this.startAmbience();
-  }
-
-  getBurnAnimationDelay(candle: Candle): string {
-    const elapsed = Date.now() - candle.createdAt;
-    return `-${Math.max(0, elapsed)}ms`;
-  }
-
-  private removeExpiredCandles(): void {
-    const now = Date.now();
-
-    this.candles.update((candles) => {
-      const activeCandles = candles.filter(
-        (candle) => candle.expiresAt > now
-      );
-
-      if (activeCandles.length !== candles.length) {
-        this.saveCandles();
-      }
-
-      return activeCandles;
-    });
+    }, 1000);
   }
 
   ngOnDestroy(): void {
-    if (this.candleTimer) {
-      clearInterval(this.candleTimer);
+    if (this.expiryInterval !== null) {
+      clearInterval(this.expiryInterval);
+      this.expiryInterval = null;
     }
   }
+
+  // MENU
 
   openMenu(): void {
     this.isMenuOpen.set(true);
@@ -91,22 +85,7 @@ export class ChurchScene implements AfterViewInit {
     this.isMenuOpen.set(false);
   }
 
-  toggleMenu(): void {
-    this.isMenuOpen.update((value) => !value);
-  }
-
-  openCandleDialog(): void {
-    this.isCandleDialogOpen.set(true);
-  }
-
-  closeCandleDialog(): void {
-    this.isCandleDialogOpen.set(false);
-  }
-
-  confirmCandle(_intention: string): void {
-    this.addCandle();
-    this.closeCandleDialog();
-  }
+  // SOUND
 
   async toggleSound(): Promise<void> {
     const audio = this.ambience?.nativeElement;
@@ -130,90 +109,154 @@ export class ChurchScene implements AfterViewInit {
     }
   }
 
-  private async startAmbience(): Promise<void> {
-    const audio = this.ambience?.nativeElement;
+  // CANDLE DIALOG
 
-    if (!audio) {
+  openCandleDialog(): void {
+    this.isCandleDialogOpen.set(true);
+  }
+
+  closeCandleDialog(): void {
+    this.isCandleDialogOpen.set(false);
+  }
+
+  confirmCandle(_confirmation: CandleConfirmation): void {
+    this.addCandle();
+    this.closeCandleDialog();
+  }
+
+  // CANDLES
+
+  private addCandle(): void {
+    if (!isPlatformBrowser(this.platformId)) {
       return;
     }
 
-    try {
-      await audio.play();
-      this.isSoundEnabled.set(true);
-    } catch {
-      this.isSoundEnabled.set(false);
-    }
-  }
+    const currentCandles = this.candles();
 
-  addCandle(): void {
+    if (currentCandles.length >= this.maxCandles) {
+      return;
+    }
+
+    const occupiedSlots = new Set(
+      currentCandles.map((candle) => candle.slot),
+    );
+
+    let freeSlot = -1;
+
+    for (let slot = 0; slot < this.maxCandles; slot++) {
+      if (!occupiedSlots.has(slot)) {
+        freeSlot = slot;
+        break;
+      }
+    }
+
+    if (freeSlot === -1) {
+      return;
+    }
+
     const now = Date.now();
 
-    const candle: Candle = {
-      id: ++this.candleId,
-      left: 10 + Math.random() * 80,
-      bottom: 8 + Math.random() * 12,
+    const newCandle: ChurchCandle = {
+      id: `${now}-${Math.random().toString(36).slice(2)}`,
       createdAt: now,
-      expiresAt: now + 30_000,
+      expiresAt: now + this.candleLifetime,
+      slot: freeSlot,
     };
 
-    this.candles.update((candles) => [...candles, candle]);
+    this.candles.update((candles) => [
+      ...candles,
+      newCandle,
+    ]);
+
     this.saveCandles();
   }
 
-  private loadCandles(): void {
-    if (!this.isBrowser) {
-      return;
+  private removeExpiredCandles(): void {
+    const now = Date.now();
+    const currentCandles = this.candles();
+
+    const activeCandles = currentCandles.filter(
+      (candle) => candle.expiresAt > now,
+    );
+
+    if (activeCandles.length !== currentCandles.length) {
+      this.candles.set(activeCandles);
+      this.saveCandles();
     }
+  }
 
+  private loadCandles(): void {
     try {
-      const savedCandles = localStorage.getItem('church-candles');
+      const saved = localStorage.getItem(this.storageKey);
 
-      if (!savedCandles) {
+      if (!saved) {
+        this.candles.set([]);
         return;
       }
 
-      const parsedCandles: unknown = JSON.parse(savedCandles);
+      const parsed: unknown = JSON.parse(saved);
 
-      if (!Array.isArray(parsedCandles)) {
+      if (!Array.isArray(parsed)) {
+        this.candles.set([]);
         return;
       }
 
-      const validCandles = parsedCandles.filter(
-        (candle): candle is Candle =>
-          typeof candle === 'object' &&
-          candle !== null &&
-          Number.isInteger(candle.id) &&
-          typeof candle.left === 'number' &&
-          Number.isFinite(candle.left) &&
-          typeof candle.bottom === 'number' &&
-          Number.isFinite(candle.bottom)
-      );
+      const now = Date.now();
 
-      this.candles.set(validCandles);
+      const validCandles = parsed
+        .filter((item): item is ChurchCandle => {
+          return (
+            typeof item === 'object' &&
+            item !== null &&
+            typeof item.id === 'string' &&
+            typeof item.createdAt === 'number' &&
+            typeof item.expiresAt === 'number' &&
+            typeof item.slot === 'number' &&
+            Number.isInteger(item.slot) &&
+            item.slot >= 0 &&
+            item.slot < this.maxCandles &&
+            item.expiresAt > now
+          );
+        })
+        .sort((a, b) => a.slot - b.slot)
+        .slice(0, this.maxCandles);
 
-      this.candleId = validCandles.reduce(
-        (maxId, candle) => Math.max(maxId, candle.id),
-        0
-      );
+      // Не допускаем повторения одного и того же слота.
+      const usedSlots = new Set<number>();
+
+      const uniqueCandles = validCandles.filter((candle) => {
+        if (usedSlots.has(candle.slot)) {
+          return false;
+        }
+
+        usedSlots.add(candle.slot);
+        return true;
+      });
+
+      this.candles.set(uniqueCandles);
+      this.saveCandles();
     } catch (error) {
       console.error('Unable to load candles:', error);
+      this.candles.set([]);
     }
   }
 
   private saveCandles(): void {
-    if (!this.isBrowser) {
+    if (!isPlatformBrowser(this.platformId)) {
       return;
     }
 
     try {
       localStorage.setItem(
-        'church-candles',
-        JSON.stringify(this.candles())
+        this.storageKey,
+        JSON.stringify(this.candles()),
       );
     } catch (error) {
       console.error('Unable to save candles:', error);
     }
   }
+
+  // PRAYER WALL
 
   openPrayerWall(): void {
     this.isPrayerWallOpen.set(true);

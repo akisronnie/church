@@ -77,15 +77,6 @@
             </button>
           }
         </div>
-
-        <button
-          class="prayer-wall__leave-button"
-          type="button"
-          (click)="leavePrayer()"
-        >
-          <span class="prayer-wall__pencil">✎</span>
-          Leave a prayer
-        </button>
       </div>
 
       <div class="prayer-wall__content">
@@ -115,7 +106,7 @@
                       />
                     </svg>
 
-                    <span>Anonymous</span>
+                    <span>{{ prayer.name }}</span>
                   </div>
 
                   <span class="prayer-card__separator"></span>
@@ -155,12 +146,138 @@
         <button
           class="prayer-wall__leave-button prayer-wall__leave-button--bottom"
           type="button"
-          (click)="leavePrayer()"
+          (click)="openPrayerForm()"
         >
           <span class="prayer-wall__pencil">✎</span>
           Leave a prayer
         </button>
       </footer>
     </section>
+
+    @if (isPrayerFormOpen()) {
+      <div
+        class="prayer-form"
+        (click)="onFormBackdropClick($event)"
+      >
+        <section
+          class="prayer-form__panel"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="prayer-form-title"
+          (click)="$event.stopPropagation()"
+        >
+          <button
+            class="prayer-form__close"
+            type="button"
+            aria-label="Close prayer form"
+            (click)="closePrayerForm()"
+          >
+            ×
+          </button>
+
+          @if (isSubmissionSuccess()) {
+            <div class="prayer-form__success">
+              <div class="prayer-form__success-icon">
+                ✓
+              </div>
+
+              <h2>Prayer Submitted</h2>
+
+              <p>
+                Your prayer has been successfully submitted
+                and sent for moderation.
+              </p>
+
+              <p>
+                It will be published once approved,
+                usually within 5 minutes.
+              </p>
+
+              <div class="prayer-form__ornament">
+                <span></span>
+                <span>✝</span>
+                <span></span>
+              </div>
+
+              <p class="prayer-form__success-thanks">
+                Thank you for sharing your prayer
+                with our community.
+              </p>
+
+              <button
+                class="prayer-form__submit"
+                type="button"
+                (click)="closePrayerForm()"
+              >
+                Close
+              </button>
+            </div>
+          } @else {
+            <header class="prayer-form__header">
+              <h2 id="prayer-form-title">Leave a Prayer</h2>
+              <p>Share what's on your heart.</p>
+
+              <div class="prayer-form__ornament">
+                <span></span>
+                <span>✝</span>
+                <span></span>
+              </div>
+            </header>
+
+            <form
+              class="prayer-form__body"
+              (submit)="submitPrayer($event)"
+            >
+              <label class="prayer-form__field">
+                <span>Name <em>(optional)</em></span>
+                <input
+                  type="text"
+                  placeholder="Your name"
+                  [value]="formName()"
+                  (input)="formName.set($any($event.target).value)"
+                />
+              </label>
+
+              <label class="prayer-form__field">
+                <span>Category</span>
+                <select
+                  [value]="formCategory()"
+                  (change)="setFormCategory($any($event.target).value)"
+                >
+                  @for (category of prayerCategories; track category) {
+                    <option [value]="category">{{ category }}</option>
+                  }
+                </select>
+              </label>
+
+              <label class="prayer-form__field">
+                <span>Prayer request</span>
+                <textarea
+                  rows="5"
+                  required
+                  placeholder="Share your prayer request here..."
+                  [value]="formText()"
+                  (input)="formText.set($any($event.target).value)"
+                ></textarea>
+              </label>
+
+              @if (submissionError()) {
+                <p class="prayer-form__error" role="alert">
+                  {{ submissionError() }}
+                </p>
+              }
+
+              <button
+                class="prayer-form__submit"
+                type="submit"
+                [disabled]="!formText().trim() || isSubmitting()"
+              >
+                {{ isSubmitting() ? 'Submitting...' : 'Submit prayer request' }}
+              </button>
+            </form>
+          }
+        </section>
+      </div>
+    }
   </div>
 }
