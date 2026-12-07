@@ -1,0 +1,75 @@
+
+<div
+  class="side-menu"
+  [class.side-menu--open]="isOpen()"
+  [attr.aria-hidden]="!isOpen()"
+>
+  <div
+    class="side-menu__backdrop"
+    (click)="onBackdropClick($event)"
+  ></div>
+
+  <aside class="side-menu__panel">
+
+    <div class="side-menu__header">
+      <span class="side-menu__title">SANCTUARY</span>
+
+      <button
+        type="button"
+        class="side-menu__close"
+        (click)="closeMenu()"
+        aria-label="Close menu"
+      >
+        ×
+      </button>
+    </div>
+
+    <div class="side-menu__divider"></div>
+
+    <nav class="side-menu__navigation">
+      @for (item of menuItems; track item.label) {
+        <button
+          type="button"
+          class="side-menu__item"
+          (click)="selectItem(item)"
+        >
+          <span class="side-menu__icon">{{ item.icon }}</span>
+
+          <span class="side-menu__item-content">
+            <span class="side-menu__item-label">
+              {{ item.label }}
+            </span>
+
+            <span class="side-menu__item-description">
+              {{ item.description }}
+            </span>
+          </span>
+
+          <span class="side-menu__arrow">→</span>
+        </button>
+      }
+    </nav>
+
+    <div class="side-menu__footer">
+      <div class="side-menu__footer">
+        <button
+          type="button"
+          class="side-menu__sound-button"
+          (click)="toggleSound()"
+          [attr.aria-label]="isSoundEnabled() ? 'Turn sound off' : 'Turn sound on'"
+        >
+    <span class="side-menu__sound-icon">
+      {{ isSoundEnabled() ? '♫' : '♪' }}
+    </span>
+
+          <span>
+      {{ isSoundEnabled() ? 'Sound on' : 'Sound off' }}
+    </span>
+        </button>
+
+        <span class="side-menu__footer-caption">A PLACE OF PEACE</span>
+      </div>
+    </div>
+
+  </aside>
+</div>

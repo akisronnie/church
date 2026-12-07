@@ -1,0 +1,551 @@
+
+:host {
+  display: contents;
+}
+
+.prayer-wall {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  animation: prayer-wall-fade-in 0.3s ease both;
+}
+
+.prayer-wall__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(1500px, 100%);
+  height: min(94vh, 1050px);
+  padding: 28px 42px 30px;
+  overflow: hidden;
+  color: #f0e5d2;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(68, 47, 33, 0.91),
+      rgba(35, 25, 20, 0.88)
+    );
+  border: 1px solid rgba(220, 190, 145, 0.28);
+  border-radius: 22px;
+  box-shadow:
+    0 25px 100px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 235, 200, 0.1);
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  animation: prayer-wall-panel-in 0.4s ease both;
+}
+
+.prayer-wall__close {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  color: rgba(240, 225, 200, 0.8);
+  font-size: 32px;
+  font-weight: 300;
+  line-height: 1;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
+
+  &:hover {
+    color: #fff3dc;
+    background: rgba(255, 235, 200, 0.08);
+    border-color: rgba(220, 190, 145, 0.25);
+  }
+}
+
+.prayer-wall__header {
+  flex-shrink: 0;
+  padding: 0 40px 24px;
+  text-align: center;
+}
+
+.prayer-wall__title {
+  margin: 0;
+  color: #f4e8d5;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(38px, 4vw, 58px);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -1.5px;
+}
+
+.prayer-wall__subtitle {
+  margin: 4px 0 0;
+  color: rgba(240, 225, 205, 0.85);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(17px, 1.8vw, 25px);
+  font-style: italic;
+  letter-spacing: 0.4px;
+}
+
+.prayer-wall__ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 15px;
+  color: #d7bd91;
+
+  span:not(.prayer-wall__cross) {
+    width: 42px;
+    height: 1px;
+    background: rgba(215, 189, 145, 0.7);
+  }
+}
+
+.prayer-wall__cross {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.prayer-wall__toolbar {
+  display: grid;
+  grid-template-columns: minmax(190px, 1fr) auto auto;
+  align-items: center;
+  gap: 22px;
+  flex-shrink: 0;
+  margin-bottom: 28px;
+}
+
+.prayer-wall__search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  height: 46px;
+  padding: 0 17px;
+  color: rgba(240, 225, 200, 0.85);
+  background: rgba(20, 15, 12, 0.2);
+  border: 1px solid rgba(220, 190, 145, 0.4);
+  border-radius: 30px;
+  transition: border-color 0.2s ease;
+
+  &:focus-within {
+    border-color: rgba(239, 211, 166, 0.85);
+  }
+
+  svg {
+    flex-shrink: 0;
+    width: 21px;
+    height: 21px;
+  }
+
+  input {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    color: #f3e7d4;
+    font: 16px Georgia, 'Times New Roman', serif;
+    background: transparent;
+    border: 0;
+    outline: none;
+
+    &::placeholder {
+      color: rgba(235, 218, 192, 0.7);
+    }
+
+    &::-webkit-search-cancel-button {
+      cursor: pointer;
+    }
+  }
+}
+
+.prayer-wall__categories {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-left: 22px;
+  border-left: 1px solid rgba(220, 190, 145, 0.3);
+}
+
+.prayer-wall__category {
+  min-height: 40px;
+  padding: 7px 19px;
+  color: rgba(245, 231, 210, 0.92);
+  font: 15px Georgia, 'Times New Roman', serif;
+  white-space: nowrap;
+  background: rgba(20, 15, 12, 0.14);
+  border: 1px solid rgba(220, 190, 145, 0.4);
+  border-radius: 24px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: rgba(230, 205, 165, 0.13);
+    border-color: rgba(230, 205, 165, 0.75);
+  }
+
+  &--active {
+    color: #33251b;
+    background: #e9d8b8;
+    border-color: #e9d8b8;
+
+    &:hover {
+      background: #f1e2c6;
+    }
+  }
+}
+
+.prayer-wall__leave-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  min-height: 46px;
+  padding: 0 25px;
+  color: #302319;
+  font: 16px Georgia, 'Times New Roman', serif;
+  white-space: nowrap;
+  background: linear-gradient(135deg, #f1e3c9, #e1cba5);
+  border: 1px solid rgba(255, 239, 211, 0.65);
+  border-radius: 30px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #fff0d4, #ead5b0);
+    box-shadow: 0 7px 20px rgba(0, 0, 0, 0.2);
+  }
+}
+
+.prayer-wall__pencil {
+  font-size: 23px;
+  line-height: 1;
+}
+
+.prayer-wall__content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 2px 8px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(220, 190, 145, 0.4) transparent;
+
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(220, 190, 145, 0.4);
+    border-radius: 10px;
+  }
+}
+
+.prayer-wall__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+}
+
+.prayer-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 152px;
+  padding: 17px 25px 14px;
+  background: rgba(75, 55, 40, 0.25);
+  border: 1px solid rgba(220, 190, 145, 0.32);
+  border-radius: 17px;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+
+  &:hover {
+    background: rgba(95, 70, 50, 0.3);
+    border-color: rgba(220, 190, 145, 0.55);
+  }
+}
+
+.prayer-card__text {
+  margin: 0 0 14px;
+  color: #f0e5d5;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(15px, 1.35vw, 19px);
+  line-height: 1.42;
+  letter-spacing: 0.1px;
+}
+
+.prayer-card__footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: rgba(238, 222, 198, 0.88);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 13px;
+}
+
+.prayer-card__author {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.prayer-card__separator {
+  width: 1px;
+  height: 17px;
+  background: rgba(220, 190, 145, 0.4);
+}
+
+.prayer-card__date {
+  white-space: nowrap;
+}
+
+.prayer-card__pray {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  margin-left: auto;
+  padding: 5px 13px;
+  color: #f1e3cc;
+  font: 13px Georgia, 'Times New Roman', serif;
+  white-space: nowrap;
+  background: rgba(20, 15, 12, 0.12);
+  border: 1px solid rgba(220, 190, 145, 0.55);
+  border-radius: 24px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover:not(:disabled) {
+    color: #fff0d5;
+    background: rgba(220, 190, 145, 0.14);
+    border-color: rgba(240, 215, 175, 0.9);
+  }
+
+  &:disabled {
+    color: #d9c39d;
+    background: rgba(220, 190, 145, 0.13);
+    cursor: default;
+  }
+}
+
+.prayer-card__pray-icon {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.prayer-card__count {
+  white-space: nowrap;
+}
+
+.prayer-wall__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 250px;
+  color: rgba(240, 225, 200, 0.75);
+  text-align: center;
+
+  p {
+    margin: 14px 0 5px;
+    color: #f0e5d5;
+    font: 24px Georgia, 'Times New Roman', serif;
+  }
+
+  > span:last-child {
+    font: 15px Georgia, 'Times New Roman', serif;
+  }
+}
+
+.prayer-wall__empty-icon {
+  color: #d7bd91;
+  font-size: 34px;
+}
+
+.prayer-wall__bottom {
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+  padding-top: 22px;
+}
+
+.prayer-wall__leave-button--bottom {
+  min-width: 255px;
+  min-height: 52px;
+  font-size: 18px;
+}
+
+@keyframes prayer-wall-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes prayer-wall-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.99);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 1100px) {
+  .prayer-wall__panel {
+    padding: 25px 28px;
+  }
+
+  .prayer-wall__toolbar {
+    grid-template-columns: 1fr auto;
+    gap: 15px;
+  }
+
+  .prayer-wall__search {
+    grid-column: 1 / -1;
+  }
+
+  .prayer-wall__categories {
+    justify-content: flex-start;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .prayer-card {
+    padding: 16px 18px 13px;
+  }
+}
+
+@media (max-width: 700px) {
+  .prayer-wall {
+    padding: 0;
+  }
+
+  .prayer-wall__panel {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    padding: 22px 16px;
+    border-radius: 0;
+    border: 0;
+  }
+
+  .prayer-wall__header {
+    padding: 12px 35px 20px;
+  }
+
+  .prayer-wall__title {
+    font-size: 38px;
+  }
+
+  .prayer-wall__subtitle {
+    font-size: 16px;
+  }
+
+  .prayer-wall__close {
+    top: 10px;
+    right: 10px;
+  }
+
+  .prayer-wall__toolbar {
+    grid-template-columns: 1fr;
+    gap: 13px;
+    margin-bottom: 18px;
+  }
+
+  .prayer-wall__search {
+    grid-column: auto;
+  }
+
+  .prayer-wall__categories {
+    justify-content: flex-start;
+    gap: 7px;
+  }
+
+  .prayer-wall__category {
+    min-height: 35px;
+    padding: 6px 13px;
+    font-size: 13px;
+  }
+
+  .prayer-wall__leave-button:not(.prayer-wall__leave-button--bottom) {
+    width: 100%;
+  }
+
+  .prayer-wall__grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .prayer-card {
+    min-height: 145px;
+    padding: 16px;
+  }
+
+  .prayer-card__text {
+    font-size: 16px;
+  }
+
+  .prayer-card__footer {
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .prayer-card__pray {
+    margin-left: 0;
+  }
+
+  .prayer-wall__bottom {
+    padding-top: 15px;
+  }
+
+  .prayer-wall__leave-button--bottom {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prayer-wall,
+  .prayer-wall__panel {
+    animation: none;
+  }
+
+  .prayer-wall__leave-button,
+  .prayer-card,
+  .prayer-wall__category,
+  .prayer-card__pray {
+    transition: none;
+  }
+}

@@ -1,0 +1,78 @@
+
+<main class="church-scene">
+  <audio
+    #ambience
+    loop
+    preload="none"
+  >
+    <source
+      src="/assets/audio/church-ambience-new.mp3"
+      type="audio/mpeg"
+    />
+  </audio>
+  <video
+    class="church-scene__video"
+    autoplay
+    muted
+    loop
+    playsinline
+    preload="auto"
+  >
+    <source
+      src="/assets/video/church-background.mp4"
+      type="video/mp4"
+    />
+  </video>
+  <div class="church-scene__overlay"></div>
+  <div class="church-scene__candles">
+
+    @for (candle of candles(); track candle.id) {
+      <div
+        class="candle"
+        [style.left.%]="candle.left"
+        [style.bottom.%]="candle.bottom"
+        [style.--burn-delay]="getBurnAnimationDelay(candle)"
+      >
+        <div class="candle__glow"></div>
+
+        <img
+          class="candle__image"
+          src="/assets/images/candle.png"
+          alt="Lit candle"
+        />
+      </div>
+    }
+
+  </div>
+  <header class="church-scene__header">
+    <button
+      class="church-scene__menu-button"
+      type="button"
+      (click)="toggleMenu()"
+      [attr.aria-expanded]="isMenuOpen()"
+      aria-label="Open navigation menu"
+    >
+      <span></span>
+      <span></span>
+    </button>
+  </header>
+
+  <app-side-menu
+    [isOpen]="isMenuOpen()"
+    [isSoundEnabled]="isSoundEnabled()"
+    (close)="closeMenu()"
+    (soundToggle)="toggleSound()"
+    (candleRequest)="openCandleDialog()"
+    (prayerWallRequest)="openPrayerWall()"
+  />
+  <app-candle-dialog
+    [isOpen]="isCandleDialogOpen()"
+    (close)="closeCandleDialog()"
+    (confirm)="confirmCandle($event)"
+  />
+  <app-prayer-wall-dialog
+    [isOpen]="isPrayerWallOpen()"
+    (close)="closePrayerWall()"
+  />
+
+</main>

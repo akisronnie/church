@@ -1,0 +1,158 @@
+
+@if (isOpen()) {
+  <div
+    class="candle-dialog"
+    (click)="onBackdropClick($event)"
+  >
+    <section
+      class="candle-dialog__panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="candle-dialog-title"
+      (click)="$event.stopPropagation()"
+    >
+      <button
+        class="candle-dialog__close"
+        type="button"
+        aria-label="Close dialog"
+        (click)="closeDialog()"
+      >
+        ×
+      </button>
+
+      <div class="candle-dialog__content">
+
+        <div class="candle-dialog__icon">
+          <svg
+            viewBox="0 0 40 56"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M20 2C20 2 12 11 15 18C17 23 23 23 25 18C28 11 20 2 20 2Z"
+              stroke="currentColor"
+              stroke-width="1.5"
+            />
+            <path
+              d="M20 9C20 9 17 14 19 17"
+              stroke="currentColor"
+              stroke-width="1.2"
+            />
+            <rect
+              x="10"
+              y="25"
+              width="20"
+              height="27"
+              rx="2"
+              stroke="currentColor"
+              stroke-width="1.5"
+            />
+            <path
+              d="M20 22V25"
+              stroke="currentColor"
+              stroke-width="1.5"
+            />
+          </svg>
+        </div>
+
+        <h2 id="candle-dialog-title" class="candle-dialog__title">
+          Light a Candle
+        </h2>
+
+        <p class="candle-dialog__subtitle">
+          For prayer, remembrance, or a quiet moment.
+        </p>
+
+        <div class="candle-dialog__ornament">
+          <span></span>
+          <span class="candle-dialog__cross">✝</span>
+          <span></span>
+        </div>
+
+        <div class="candle-dialog__options">
+
+          <button
+            class="candle-dialog__option"
+            [class.candle-dialog__option--selected]="selectedOption() === 'silent'"
+            type="button"
+            (click)="selectOption('silent')"
+          >
+            <span class="candle-dialog__option-icon">♧</span>
+
+            <span class="candle-dialog__option-label">
+    Light in silence
+  </span>
+
+            <span class="candle-dialog__option-price">
+    Free
+  </span>
+          </button>
+
+          <button
+            class="candle-dialog__option candle-dialog__option--disabled"
+            type="button"
+            disabled
+          >
+            <span class="candle-dialog__option-icon">✎</span>
+
+            <span class="candle-dialog__option-label">
+              Add a prayer intention
+            </span>
+
+            <span class="candle-dialog__option-price">
+              Free
+            </span>
+          </button>
+
+          <button
+            class="candle-dialog__option candle-dialog__option--disabled"
+            type="button"
+            disabled
+          >
+            <span class="candle-dialog__option-icon">♧</span>
+
+            <span class="candle-dialog__option-label">
+              Share a public intention
+            </span>
+
+            <span class="candle-dialog__coming-soon">
+              Coming soon
+            </span>
+          </button>
+
+        </div>
+
+        <label
+          class="candle-dialog__field-label"
+          for="private-intention"
+        >
+          Private intention (optional)
+        </label>
+
+        <textarea
+          id="private-intention"
+          class="candle-dialog__textarea"
+          placeholder="Write a few words..."
+          rows="3"
+          maxlength="500"
+          [value]="privateIntention()"
+          (input)="privateIntention.set($any($event.target).value)"
+        ></textarea>
+
+        <button
+          class="candle-dialog__submit"
+          type="button"
+          (click)="lightCandle()"
+        >
+          Light my candle
+        </button>
+
+        <p class="candle-dialog__note">
+          <span>ⓘ</span>
+          Public candles will be available later.
+        </p>
+
+      </div>
+    </section>
+  </div>
+}
