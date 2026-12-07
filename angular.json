@@ -42,6 +42,11 @@
             }
           },
           "configurations": {
+            "github-pages": {
+              "outputMode": "static",
+              "baseHref": "/church/",
+              "outputHashing": "all"
+            },
             "production": {
               "budgets": [
                 {
