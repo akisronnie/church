@@ -22,17 +22,12 @@ export class SideMenu {
     },
     {
       icon: '☼',
-      label: 'Prayers',
+      label: 'Prayer Wall',
       description: 'Words for the soul',
     },
     {
-      icon: '♡',
-      label: 'Prayer requests',
-      description: 'Share your intentions',
-    },
-    {
-      icon: '✝',
-      label: 'Memorial',
+      icon: '♰',
+      label: 'Book of Remembrance',
       description: 'Remember your loved ones',
     },
     {
@@ -63,7 +58,7 @@ export class SideMenu {
       return;
     }
 
-    if (item.label === 'Prayers') {
+    if (item.label === 'Prayer Wall') {
       this.prayerWallRequest.emit();
       this.closeMenu();
     }
